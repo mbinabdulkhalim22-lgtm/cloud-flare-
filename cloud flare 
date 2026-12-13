@@ -1,0 +1,24 @@
+import { defineConfig, triggers } from "cf/config";
+import * as entrypoint from "./src/index.ts" with { type: "cf-worker" };
+
+export default defineConfig({
+	worker: {
+		name: "example-worker",
+		entrypoint,
+		compatibilityDate: "<COMPATIBILITY_DATE>",
+		triggers: [
+			triggers.fetch({
+				pattern: "api.example.com/*",
+				zone: "example.com",
+			}),
+			triggers.queue({
+				name: "application-jobs",
+				maxBatchSize: 10,
+				maxRetries: 3,
+			}),
+			triggers.scheduled({ schedule: "0 * * * *" }),
+			triggers.email({ addresses: ["support@example.com"] }),
+			triggers.connect({ protocol: "tcp", port: 5432 }),
+		],
+	},
+});
